@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>HTML 測試頁</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1 id="title">HTML 測試頁</h1>
+  <p class="styled">這段文字的顏色來自 style.css。</p>
+  <img id="logo" src="logo.png" alt="logo">
+  <p id="script-result">腳本還沒執行</p>
+  <p><a id="ext-link" href="https://example.com/">外部網址</a></p>
+  <p><a id="md-link" href="../sample.md">回到 Markdown 範例</a></p>
+  <script>
+    document.getElementById('script-result').textContent = '腳本已執行';
+    var probe = { parentAccess: 'blocked', apiVisible: false };
+    try {
+      probe.apiVisible = !!window.parent.docreader;
+      probe.parentAccess = 'allowed';
+    } catch (e) {
+      probe.parentAccess = 'blocked';
+    }
+    document.body.setAttribute('data-probe', JSON.stringify(probe));
+  </script>
+</body>
+</html>

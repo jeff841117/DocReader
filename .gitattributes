@@ -1,0 +1,10 @@
+# 文字檔一律用 LF 存進版本庫
+* text=auto eol=lf
+
+# 二進位檔：不要轉換換行（PDF 的內部位置以位元組計算，換行被改會壞掉）
+*.pdf binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.tif binary
+*.tiff binary

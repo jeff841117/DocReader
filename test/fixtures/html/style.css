@@ -1,0 +1,8 @@
+body {
+  font-family: Georgia, serif;
+  margin: 40px;
+}
+.styled {
+  color: rgb(200, 30, 90);
+  font-size: 20px;
+}

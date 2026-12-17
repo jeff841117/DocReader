@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * file: data: blob: docthumb:; media-src * file: data: blob:; font-src 'self' data: file:; frame-src file: docfile: chrome-extension:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>DocReader</title>
+<script src="theme-init.js"></script>
+<link rel="stylesheet" href="markdown.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="toolbar">
+  <div class="tb-group">
+    <button id="btn-open" class="tb-btn" type="button" title="開啟檔案 (Ctrl+O)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></svg>
+      <span class="lbl">開啟</span>
+    </button>
+    <button id="btn-toc" class="tb-btn" type="button" title="顯示／隱藏目錄 (Ctrl+\)" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M8 12h12M8 18h12M4 12h.01M4 18h.01"/></svg>
+      <span class="lbl">目錄</span>
+    </button>
+  </div>
+
+  <div class="doc-title">
+    <span id="doc-badge" class="doc-badge" hidden></span>
+    <span id="doc-name">DocReader</span>
+    <span id="doc-meta" class="doc-meta" hidden></span>
+  </div>
+
+  <div class="tb-group image-only" id="image-tools">
+    <button id="btn-folder" class="tb-btn" type="button" title="以瀑布流瀏覽這個資料夾 (Esc)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></svg>
+      <span class="lbl">資料夾</span>
+    </button>
+    <button id="btn-prev" class="tb-btn small" type="button" title="上一張 (←)" aria-label="上一張">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <span id="image-pos" class="tb-text">1 / 1</span>
+    <button id="btn-next" class="tb-btn small" type="button" title="下一張 (→)" aria-label="下一張">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div class="font-ctl" role="group" aria-label="縮放">
+      <button id="btn-zoom-out" class="tb-btn small" type="button" title="縮小 (Ctrl+-)" aria-label="縮小">−</button>
+      <button id="zoom-label" class="tb-btn small font-label" type="button" title="實際大小 (100%)">100%</button>
+      <button id="btn-zoom-in" class="tb-btn small" type="button" title="放大 (Ctrl+=)" aria-label="放大">+</button>
+      <button id="btn-fit" class="tb-btn" type="button" title="符合視窗 (Ctrl+0)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg>
+        <span class="lbl">符合視窗</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="tb-group md-only" id="md-tools">
+    <button id="btn-spacing" class="tb-btn toggle" type="button" title="中英文之間自動加空格" aria-pressed="true">
+      <span class="spacing-glyph">中<i>␣</i>A</span><span class="lbl">自動空格</span>
+    </button>
+    <div class="font-ctl" role="group" aria-label="字級">
+      <button id="btn-font-dec" class="tb-btn small" type="button" title="縮小字級 (Ctrl+-)">A−</button>
+      <button id="font-label" class="tb-btn small font-label" type="button" title="重設字級 (Ctrl+0)">100%</button>
+      <button id="btn-font-inc" class="tb-btn small" type="button" title="放大字級 (Ctrl+=)">A+</button>
+    </div>
+  </div>
+
+  <div class="tb-group">
+    <label class="theme-pick" title="主題">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+      <select id="theme-select" aria-label="主題">
+        <option value="system">跟隨系統</option>
+        <option value="light">淺色</option>
+        <option value="dark">深色</option>
+        <option value="sepia">護眼</option>
+      </select>
+    </label>
+    <button id="btn-export" class="tb-btn md-only" type="button" title="匯出成 HTML 檔 (Ctrl+Shift+E)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg>
+      <span class="lbl">匯出 HTML</span>
+    </button>
+    <button id="btn-print" class="tb-btn md-only" type="button" title="列印／另存 PDF (Ctrl+P)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6.5H7z"/></svg>
+      <span class="lbl">列印</span>
+    </button>
+  </div>
+</header>
+
+<div id="body">
+  <nav id="toc" aria-label="目錄">
+    <div class="toc-head">目錄</div>
+    <ol id="toc-list"></ol>
+    <p id="toc-empty" class="toc-empty" hidden>這份文件沒有標題</p>
+  </nav>
+
+  <main id="viewer">
+    <section id="welcome">
+      <div class="welcome-card">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="10" y="4" width="44" height="56" rx="7" class="logo-page"/>
+          <path d="M20 22h24M20 31h24M20 40h15" class="logo-lines"/>
+          <path d="M20 13h11" class="logo-head"/>
+        </svg>
+        <h1>DocReader</h1>
+        <p class="sub">開啟 Markdown、PDF、HTML 或圖片。Markdown 會自動排版成網頁樣式；<br>開啟整個圖片資料夾會以瀑布流瀏覽。</p>
+        <div class="welcome-actions">
+          <button id="welcome-open" class="btn-primary" type="button">開啟檔案…</button>
+          <button id="welcome-folder" class="btn-secondary" type="button">開啟圖片資料夾…</button>
+        </div>
+        <p class="hint">也可以把檔案或資料夾直接拖進這個視窗</p>
+        <div id="recent-wrap" hidden>
+          <h2>最近開啟</h2>
+          <ul id="recent-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <div id="md-scroll" hidden>
+      <article id="md-body" class="markdown-body"></article>
+    </div>
+
+    <div id="frame-host" hidden></div>
+
+    <div id="image-stage" hidden>
+      <img id="image-el" alt="" draggable="false">
+    </div>
+
+    <section id="grid-view" hidden>
+      <div id="grid-scroll">
+        <div id="grid-canvas"></div>
+        <p id="grid-empty" class="grid-empty" hidden>這個資料夾裡沒有可以顯示的圖片</p>
+      </div>
+      <footer id="grid-status">
+        <span id="grid-info" class="grid-info"></span>
+        <span class="grid-controls">
+          <label id="grid-cols-label" for="grid-cols">欄數：4</label>
+          <input id="grid-cols" type="range" min="1" max="8" step="1" value="4" list="grid-ticks">
+          <datalist id="grid-ticks">
+            <option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option>
+            <option value="5"></option><option value="6"></option><option value="7"></option><option value="8"></option>
+          </datalist>
+          <label for="grid-size">大小：</label>
+          <select id="grid-size">
+            <option value="s">小</option>
+            <option value="m">中</option>
+            <option value="l">大</option>
+            <option value="xl">超大</option>
+            <option value="fill">填滿視窗</option>
+          </select>
+        </span>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<div id="drop-overlay" hidden><div class="drop-box">放開以開啟檔案</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../node_modules/dompurify/dist/purify.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

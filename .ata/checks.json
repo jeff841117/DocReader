@@ -1,0 +1,22 @@
+[
+  {
+    "name": "單元測試",
+    "command": "npm test",
+    "timeoutSec": 120,
+    "purpose": "Markdown 轉換（GFM 語法、程式碼上色、目錄錨點、front matter、中英文自動空格、中文換行）、檔案類型與命令列參數判斷、docfile 網址互轉、設定驗證、匯出 HTML 圖片內嵌都正確",
+    "kind": "test",
+    "stage": "gate",
+    "source": "bot",
+    "paths": ["src/main/", "src/renderer/markdown.css", "test/unit/", "test/fixtures/"]
+  },
+  {
+    "name": "端對端測試（實際開視窗）",
+    "command": "npm run test:e2e",
+    "timeoutSec": 300,
+    "purpose": "用 Playwright 啟動 Electron 實際操作：開啟 md／pdf／html、目錄跳段、主題與字級保存、即時更新、匯出、列印樣式、HTML 沙盒碰不到軟體功能、外部連結交給瀏覽器、第二個執行個體交給原視窗",
+    "kind": "test",
+    "stage": "accept",
+    "source": "bot",
+    "paths": ["src/", "test/e2e/", "test/fixtures/"]
+  }
+]

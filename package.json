@@ -1,0 +1,76 @@
+{
+  "name": "docreader",
+  "productName": "DocReader",
+  "version": "1.1.0",
+  "description": "Windows 閱讀器：Markdown 自動排版、PDF、HTML、圖片與圖片資料夾瀑布流瀏覽",
+  "main": "src/main/main.js",
+  "private": true,
+  "license": "MIT",
+  "author": "jeff841117",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/unit/*.test.js",
+    "test:e2e": "node --test --test-concurrency=1 test/e2e/*.test.js",
+    "dist": "electron-builder --win nsis portable zip"
+  },
+  "dependencies": {
+    "dompurify": "^3.5.1",
+    "highlight.js": "^11.13.0",
+    "image-size": "^2.4.0",
+    "markdown-it": "^15.1.0",
+    "markdown-it-footnote": "^4.1.0",
+    "markdown-it-task-lists": "^2.1.1"
+  },
+  "devDependencies": {
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
+    "playwright": "^1.66.0"
+  },
+  "build": {
+    "appId": "io.github.jeff841117.docreader",
+    "productName": "DocReader",
+    "copyright": "Copyright © 2026 jeff841117",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraFiles": [
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "md",
+          "markdown"
+        ],
+        "name": "Markdown",
+        "description": "Markdown 文件",
+        "role": "Viewer"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable",
+        "zip"
+      ],
+      "artifactName": "DocReader-${version}-win-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "DocReader",
+      "artifactName": "DocReader-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "DocReader-${version}-portable.${ext}"
+    }
+  }
+}
